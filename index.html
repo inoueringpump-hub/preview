@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Instagram考古学検定 〜Burbnを知らずに映えるな〜</title>
+<style>
+  :root{
+    --bg:#080811;
+    --panel:#111425;
+    --panel2:#181b32;
+    --text:#f5f7ff;
+    --muted:#a9afc7;
+    --line:rgba(255,255,255,.12);
+    --accent:#ff4fd8;
+    --accent2:#6ee7ff;
+    --good:#58f5a8;
+    --bad:#ff6b7a;
+    --warn:#ffd166;
+    --shadow:0 18px 55px rgba(0,0,0,.38);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0; min-height:100%; background:
+    radial-gradient(circle at 10% 0%, rgba(255,79,216,.22), transparent 34%),
+    radial-gradient(circle at 90% 10%, rgba(110,231,255,.19), transparent 32%),
+    radial-gradient(circle at 50% 100%, rgba(255,209,102,.10), transparent 38%),
+    var(--bg);
+    color:var(--text); font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
+  button,input,select{font:inherit}
+  .wrap{max-width:1120px;margin:0 auto;padding:22px}
+  header{display:flex;gap:18px;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .brand{display:flex;gap:14px;align-items:center}
+  .logo{width:58px;height:58px;border-radius:18px;background:
+    radial-gradient(circle at 35% 35%, #fff 0 7%, transparent 8%),
+    radial-gradient(circle at 70% 25%, #fff 0 3%, transparent 4%),
+    linear-gradient(135deg,#ffd166,#ff4fd8 45%,#6545ff 75%,#6ee7ff);
+    box-shadow:0 0 35px rgba(255,79,216,.35); position:relative}
+  .logo:after{content:"";position:absolute;inset:13px;border:4px solid rgba(255,255,255,.92);border-radius:12px}
+  h1{font-size:clamp(1.4rem,4vw,2.7rem);margin:0;line-height:1.02;letter-spacing:.02em}
+  .subtitle{color:var(--muted);margin-top:6px;font-size:.94rem}
+  .pill{border:1px solid var(--line);background:rgba(255,255,255,.06);padding:8px 12px;border-radius:999px;color:var(--muted);white-space:nowrap}
+  .grid{display:grid;grid-template-columns: 1.05fr .95fr;gap:18px}
+  @media(max-width:880px){.grid{grid-template-columns:1fr}.hideMobile{display:none}header{align-items:flex-start;flex-direction:column}.pill{white-space:normal}}
+  .card{background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035));border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:18px;backdrop-filter:blur(10px)}
+  .screen{display:none}
+  .screen.active{display:block}
+  .hero{padding:24px}
+  .hero h2{font-size:clamp(1.2rem,3vw,2rem);margin:0 0 10px}
+  .lead{color:#d9ddf2;line-height:1.75}
+  .rules{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:16px 0}
+  @media(max-width:640px){.rules{grid-template-columns:1fr}}
+  .rule{background:rgba(0,0,0,.18);border:1px solid var(--line);padding:12px;border-radius:16px}
+  .rule b{color:#fff}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .btn{border:0;border-radius:15px;padding:12px 15px;cursor:pointer;color:#07101a;font-weight:800;background:linear-gradient(135deg,var(--accent2),var(--accent));box-shadow:0 9px 25px rgba(255,79,216,.24);transition:.15s transform,.15s filter}
+  .btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
+  .btn.secondary{background:rgba(255,255,255,.09);color:var(--text);border:1px solid var(--line);box-shadow:none}
+  .btn.danger{background:linear-gradient(135deg,#ff6b7a,#ff9f1c);color:#17080b}
+  .btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+  .hud{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+  @media(max-width:680px){.hud{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:16px;padding:10px}
+  .stat small{display:block;color:var(--muted);font-size:.75rem}
+  .stat strong{font-size:1.12rem}
+  .bar{height:10px;background:rgba(255,255,255,.09);border-radius:999px;overflow:hidden;margin:12px 0}
+  .bar > span{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--accent2),var(--accent),var(--warn));transition:.25s width}
+  .qmeta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .tag{font-size:.78rem;color:#d7dcff;background:rgba(255,255,255,.08);border:1px solid var(--line);padding:5px 9px;border-radius:999px}
+  .question{font-size:clamp(1.1rem,2.6vw,1.55rem);line-height:1.55;font-weight:850;margin:12px 0 14px}
+  .choices{display:grid;grid-template-columns:1fr;gap:10px}
+  .choice{width:100%;text-align:left;color:var(--text);background:rgba(255,255,255,.065);border:1px solid var(--line);padding:13px 14px;border-radius:15px;cursor:pointer;line-height:1.45;transition:.14s}
+  .choice:hover{background:rgba(255,255,255,.11);transform:translateY(-1px)}
+  .choice.correct{border-color:rgba(88,245,168,.9);background:rgba(88,245,168,.16)}
+  .choice.wrong{border-color:rgba(255,107,122,.9);background:rgba(255,107,122,.14)}
+  .choice:disabled{cursor:default;transform:none}
+  .explain{display:none;margin-top:14px;padding:14px;border-radius:16px;background:rgba(0,0,0,.23);border:1px solid var(--line);line-height:1.72;color:#e8ebff}
+  .explain.show{display:block}
+  .sideTitle{font-weight:900;margin:0 0 10px}
+  .timeline{display:flex;flex-direction:column;gap:10px}
+  .event{display:flex;gap:10px;background:rgba(0,0,0,.16);border:1px solid var(--line);border-radius:16px;padding:10px}
+  .year{min-width:62px;color:var(--accent2);font-weight:900}
+  .event small{color:var(--muted);display:block;margin-top:2px}
+  .log{max-height:280px;overflow:auto;padding-right:4px}
+  .logItem{border-bottom:1px solid var(--line);padding:9px 0;color:#dfe4ff;font-size:.92rem}
+  .logItem b{color:#fff}
+  .betBox{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+  .betBox input{accent-color:#ff4fd8}
+  .mini{color:var(--muted);font-size:.9rem}
+  .resultScore{font-size:clamp(2.2rem,7vw,5rem);font-weight:1000;margin:10px 0;background:linear-gradient(135deg,#fff,var(--accent2),var(--accent));-webkit-background-clip:text;color:transparent}
+  .rank{font-size:1.3rem;font-weight:900}
+  .table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}
+  .table th,.table td{border-bottom:1px solid var(--line);padding:9px;text-align:left;vertical-align:top}
+  .table th{color:var(--muted)}
+  .footerNote{color:var(--muted);font-size:.82rem;line-height:1.6;margin-top:16px}
+  .kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#080a15;border:1px solid var(--line);border-radius:6px;padding:1px 5px;color:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true"></div>
+      <div>
+        <h1>Instagram考古学検定</h1>
+        <div class="subtitle">〜Burbnを知らずに映えるな〜 / 極悪8択・開発史・買収史・機能史</div>
+      </div>
+    </div>
+    <div class="pill">単体HTML / スマホ対応 / 外部ライブラリなし</div>
+  </header>
+
+  <main class="grid">
+    <section class="card">
+      <div id="startScreen" class="screen active hero">
+        <h2>これは「インスタを使ってる人」向けではありません。</h2>
+        <p class="lead">
+          これは、Instagramの前身Burbn、Facebook買収、Stories/Reelsの競合文脈、
+          創業者退任、Meta時代の推薦・広告・UI変遷までを掘る、SNS史の地層発掘ゲームです。
+          8択なのに全部それっぽい、かなり意地悪な構成です。
+        </p>
+        <div class="rules">
+          <div class="rule"><b>8択シャッフル</b><br><span class="mini">選択肢は毎回ランダム。位置暗記不可。</span></div>
+          <div class="rule"><b>確信度ベット</b><br><span class="mini">自信があるほど高得点。ただし誤答時の傷も深い。</span></div>
+          <div class="rule"><b>時系列問題</b><br><span class="mini">年号・機能追加・組織史を混ぜて脳を破壊。</span></div>
+          <div class="rule"><b>推測妨害</b><br><span class="mini">SNS創業者・競合サービス・買収金額を混ぜて錯乱。</span></div>
+        </div>
+        <div class="controls">
+          <button class="btn" onclick="startGame('normal')">通常地獄 20問</button>
+          <button class="btn danger" onclick="startGame('abyss')">深淵モード 35問</button>
+          <button class="btn secondary" onclick="startGame('boss')">開発陣の亡霊 10問</button>
+        </div>
+        <p class="footerNote">
+          ※問題は公開情報ベースの歴史・機能史クイズです。人物を誹謗する内容ではなく、プロダクト史としての難問化を狙っています。
+        </p>
+      </div>
+
+      <div id="quizScreen" class="screen">
+        <div class="hud">
+          <div class="stat"><small>進行</small><strong id="progressText">1/20</strong></div>
+          <div class="stat"><small>スコア</small><strong id="scoreText">0</strong></div>
+          <div class="stat"><small>連続正解</small><strong id="streakText">0</strong></div>
+          <div class="stat"><small>残り時間</small><strong id="timeText">--</strong></div>
+        </div>
+        <div class="bar"><span id="progressBar"></span></div>
+        <div class="qmeta" id="qmeta"></div>
+        <div class="question" id="questionText"></div>
+        <div class="betBox">
+          <span class="mini">確信度ベット：</span>
+          <input id="betRange" type="range" min="1" max="5" value="3" />
+          <b id="betText">×3</b>
+          <span class="mini">高いほど正解点UP / 誤答ペナルティUP</span>
+        </div>
+        <div class="choices" id="choices"></div>
+        <div id="explain" class="explain"></div>
+        <div class="controls">
+          <button id="nextBtn" class="btn" onclick="nextQuestion()" disabled>次へ</button>
+          <button class="btn secondary" onclick="quitToStart()">タイトルへ</button>
+        </div>
+      </div>
+
+      <div id="resultScreen" class="screen hero">
+        <h2>検定終了</h2>
+        <div id="finalScore" class="resultScore">0</div>
+        <div id="finalRank" class="rank"></div>
+        <p id="finalComment" class="lead"></p>
+        <table class="table" id="resultTable"></table>
+        <div class="controls">
+          <button class="btn" onclick="startGame(lastMode)">同じモードでもう一度</button>
+          <button class="btn secondary" onclick="quitToStart()">タイトルへ</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="card">
+      <h3 class="sideTitle">考古学メモ</h3>
+      <div class="timeline">
+        <div class="event"><div class="year">2010</div><div>Instagramローンチ<small>Burbnから写真共有へ絞り込み。</small></div></div>
+        <div class="event"><div class="year">2012</div><div>Facebookが買収発表<small>約10億ドル。独立運営の方針も語られた。</small></div></div>
+        <div class="event"><div class="year">2016</div><div>Stories登場<small>24時間で消える日常共有。Snapchat文脈が濃い。</small></div></div>
+        <div class="event"><div class="year">2018</div><div>共同創業者退任<small>Kevin Systrom / Mike Kriegerが離脱。</small></div></div>
+        <div class="event"><div class="year">2020</div><div>Reels登場<small>短尺動画・音源・編集ツール。TikTok文脈が濃い。</small></div></div>
+      </div>
+      <h3 class="sideTitle" style="margin-top:18px">解答ログ</h3>
+      <div id="log" class="log"><div class="mini">まだ解答ログはありません。</div></div>
+      <p class="footerNote">
+        操作ヒント：PCなら <span class="kbd">1〜8</span> キーで選択できます。
+      </p>
+    </aside>
+  </main>
+</div>
+
+<script>
+const ALL_QUESTIONS = [
+  {
+    cat:"前身アプリ", level:"地層Lv.1", type:"基礎を装う罠",
+    q:"Instagramの前身とされる「Burbn」は、最も近い性格としてどれか？",
+    a:"位置情報・チェックイン系の要素を持つソーシャルアプリ",
+    c:["写真加工だけを行うオフライン専用アプリ","音声SNSの試作アプリ","大学生限定の卒業アルバムSNS","EC用の商品カタログ生成アプリ","暗号化DM専用アプリ","スマホ用カメラ性能ベンチマーク","動画編集スタジオアプリ"],
+    exp:"Burbnは位置情報・チェックイン系の要素を持つサービスで、後に写真共有へ絞り込まれたと説明されます。ここを知らないとInstagram史の入口で落ちます。"
+  },
+  {
+    cat:"創業者", level:"地層Lv.1", type:"SNS創業者混線",
+    q:"Instagramの共同創業者の組み合わせとして正しいものは？",
+    a:"Kevin Systrom / Mike Krieger",
+    c:["Evan Spiegel / Bobby Murphy","Jack Dorsey / Biz Stone","Jan Koum / Brian Acton","Mark Zuckerberg / Dustin Moskovitz","Reid Hoffman / Allen Blue","Pavel Durov / Nikolai Durov","Chad Hurley / Steve Chen"],
+    exp:"Kevin SystromとMike Krieger。選択肢は他SNS/ITサービス創業者を混ぜて錯乱させています。"
+  },
+  {
+    cat:"買収史", level:"地層Lv.2", type:"金額トラップ",
+    q:"FacebookによるInstagram買収発表として最も正しい組み合わせは？",
+    a:"2012年・約10億ドル",
+    c:["2010年・約5,000万ドル","2011年・約2億ドル","2013年・約30億ドル","2014年・約190億ドル","2015年・約4億ドル","2016年・約70億ドル","2018年・約1,000億ドル"],
+    exp:"Facebookは2012年4月にInstagramを約10億ドルで買収する合意を発表しました。WhatsAppの約190億ドルと混同させるのが罠です。"
+  },
+  {
+    cat:"買収後方針", level:"地層Lv.3", type:"声明読解",
+    q:"買収発表時、Facebook側が示したInstagramの扱いに最も近いものは？",
+    a:"Instagramの強みやブランドを保ち、独立的に成長させる方向",
+    c:["Facebook本体へ即時完全統合する方向","Instagramブランドを廃止する方向","Android専用サービス化する方向","広告なし有料SNSへ転換する方向","Messengerの写真機能へ吸収する方向","企業向けCRMに作り替える方向","投稿機能を廃止し閲覧専用化する方向"],
+    exp:"買収発表では、Instagramの体験やブランドを大事にし、独立したサービスとして成長させる趣旨が示されました。"
+  },
+  {
+    cat:"Stories", level:"地層Lv.2", type:"競合文脈",
+    q:"Instagram Storiesが特に強く意識した競合サービスとして語られるものは？",
+    a:"Snapchat",
+    c:["Pinterest","LinkedIn","Flickr","Tumblr","Clubhouse","Myspace","Skype"],
+    exp:"24時間で消える投稿という構造から、Snapchat Storiesとの比較が強く語られました。"
+  },
+  {
+    cat:"Stories", level:"地層Lv.3", type:"仕様細部",
+    q:"Instagram Storiesの初期発表時の特徴として最も適切なものは？",
+    a:"投稿した写真や動画が24時間で自動的に消える",
+    c:["投稿が7日後に自動で広告化される","投稿はプロフィールの固定グリッドに必ず残る","投稿には必ず公開コメント欄が付く","閲覧者は作者に通知されない仕様だった","動画のみ投稿可能で写真は不可だった","フィードの時系列順を復活させる機能だった","PCブラウザ専用機能として始まった"],
+    exp:"Storiesは24時間で消える日常共有の機能として発表されました。通常フィードに残り続けない点が重要です。"
+  },
+  {
+    cat:"Reels", level:"地層Lv.2", type:"短尺動画史",
+    q:"Instagram Reelsの公式発表時期として最も正しいものは？",
+    a:"2020年8月",
+    c:["2014年6月","2015年10月","2016年8月","2017年11月","2018年9月","2019年1月","2022年7月"],
+    exp:"Reelsは2020年8月に発表されました。TikTok文脈と混同して2019年を選ばせる罠です。"
+  },
+  {
+    cat:"Reels", level:"地層Lv.3", type:"機能読解",
+    q:"Reels発表時に説明された機能群として最も自然なものは？",
+    a:"音源、エフェクト、編集ツールを使った短尺マルチクリップ動画",
+    c:["長文記事を共同編集するブログ機能","プロフィール画像をNFT化する機能","近距離Bluetoothで名刺交換する機能","投稿を自動でPDF化する機能","音声のみのライブ討論ルーム","地図上で店舗レビューを書く機能","メールマガジンを配信する機能"],
+    exp:"Reelsは短尺動画の作成・発見機能で、音源やエフェクト、編集ツールが中核です。"
+  },
+  {
+    cat:"組織史", level:"地層Lv.3", type:"退任年",
+    q:"Instagram共同創業者のKevin SystromとMike KriegerがFacebook/Instagramを離れたのはいつか？",
+    a:"2018年",
+    c:["2012年","2013年","2014年","2015年","2016年","2020年","2023年"],
+    exp:"2人は2018年に退任しました。買収から約6年後という時間感覚がポイントです。"
+  },
+  {
+    cat:"組織史", level:"地層Lv.4", type:"文脈推論",
+    q:"創業者退任をプロダクト組織史として見る場合、最も自然なテーマはどれか？",
+    a:"買収後のブランド独立性と親会社統合圧力のバランス",
+    c:["写真フィルターの色温度だけを巡る純粋な技術論争","Android版だけを完全廃止するための儀式","ハッシュタグに絵文字を禁止するための社内運動","スマホメーカーとのレンズ焦点距離統一交渉","Storiesのフォント名を巡る美術史上の争い","投稿画像EXIFを義務保存する法改正対応","フィードの余白ピクセルを1px増やすだけの問題"],
+    exp:"報道ではFacebook側の関与増加や独立性の変化との関連が語られました。単なるUI細部ではなく、買収後統治の問題として見るのが自然です。"
+  },
+  {
+    cat:"名称", level:"地層Lv.2", type:"語源",
+    q:"Instagramという名称の由来としてよく説明される組み合わせは？",
+    a:"instant camera と telegram",
+    c:["internet と histogram","instant と program","image と telegram","influencer と gramophone","inside と monogram","install と photogrammetry","index と anagram"],
+    exp:"Instagramはinstant cameraとtelegramを組み合わせた名称として説明されます。gramだけに引っ張られると罠。"
+  },
+  {
+    cat:"初期設計", level:"地層Lv.3", type:"ピボット理由",
+    q:"BurbnからInstagramへ絞り込む判断として最も自然な説明は？",
+    a:"複雑な機能群から、人気だった写真共有に集中した",
+    c:["動画配信の帯域コスト削減のため、音声SNSへ転換した","Facebookから買収命令が出たため、最初から同社仕様に作り替えた","広告主のため、写真機能を削除した","大学生だけに限定すると利用者が増えたため","GPS機能が法的に禁止され、料理レビューに転換した","PCゲーム連携が不評で、VR化した","検索エンジンとしてGoogleに対抗するため"],
+    exp:"プロダクトの核を絞るピボットです。『ユーザーが実際に使う価値』を見て写真共有に集中した点が重要です。"
+  },
+  {
+    cat:"競合史", level:"地層Lv.3", type:"模倣/適応",
+    q:"StoriesとReelsを競合文脈で並べたとき、最も自然な対応は？",
+    a:"StoriesはSnapchat文脈、ReelsはTikTok文脈",
+    c:["StoriesはLinkedIn文脈、ReelsはWikipedia文脈","StoriesはFlickr文脈、ReelsはPayPal文脈","StoriesはMyspace文脈、ReelsはDropbox文脈","StoriesはSkype文脈、ReelsはSlack文脈","StoriesはPinterest文脈、ReelsはGoogle Docs文脈","StoriesはTumblr文脈、ReelsはGitHub文脈","StoriesはClubhouse文脈、ReelsはRSS文脈"],
+    exp:"Instagramは時代ごとの競合的な投稿形式を吸収・再構成してきました。StoriesはSnapchat、ReelsはTikTokとの比較が強いです。"
+  },
+  {
+    cat:"UI史", level:"地層Lv.3", type:"ブランド変更",
+    q:"2016年のInstagramアイコン刷新として最も近い説明は？",
+    a:"レトロカメラ風から、カラフルなグラデーションのミニマルアイコンへ",
+    c:["青い鳥のシルエットから黒いXへ","赤い再生ボタンから紫の音符へ","封筒アイコンから紙飛行機へ","地球儀アイコンから鍵穴へ","白黒バーコードからQRコードへ","犬の写真からロケットへ","緑の吹き出しから青い電話へ"],
+    exp:"2016年のロゴ刷新は当時かなり賛否を呼びました。現在のInstagramらしさの土台でもあります。"
+  },
+  {
+    cat:"広告/ビジネス", level:"地層Lv.3", type:"収益化",
+    q:"買収後のInstagramがMeta/Facebookグループ内で重要資産化した理由として最も自然なものは？",
+    a:"モバイル視覚コンテンツと広告ビジネスの相性が高かった",
+    c:["OS販売で高利益を出せた","半導体製造を内製化できた","携帯キャリアになった","PC向け有料ゲーム市場を独占した","検索連動広告をGoogleから奪った","電子メールの標準規格を所有した","衛星通信網を運営できた"],
+    exp:"Instagramはモバイル・写真/動画・広告・クリエイター経済との相性が高く、Facebookグループ内で非常に重要なプロダクトになりました。"
+  },
+  {
+    cat:"機能史", level:"地層Lv.2", type:"機能分類",
+    q:"Instagramの『Explore』に最も近い役割は？",
+    a:"興味関心に応じて新しい投稿やアカウントを発見する面",
+    c:["過去のDMだけを暗号化保存する金庫","投稿画像を自動で印刷注文する画面","ユーザーの税務申告を支援する画面","フォロワーを完全に非表示化する設定","プロフィール写真だけを編集する専用画面","アプリのソースコードを表示する画面","スマホのバッテリー消費を計測する画面"],
+    exp:"Exploreは発見・推薦の入口です。Reelsなどの発見面とも絡み、単なる検索窓ではありません。"
+  },
+  {
+    cat:"時系列", level:"地層Lv.4", type:"順序地獄",
+    q:"次の流れとして最も自然な時系列はどれか？",
+    a:"Burbn → Instagramローンチ → Facebook買収発表 → Stories → 創業者退任 → Reels",
+    c:["Instagramローンチ → Burbn → Reels → Stories → 買収発表 → 創業者退任","Burbn → Facebook買収発表 → Instagramローンチ → Reels → Stories → 創業者退任","Stories → Burbn → Instagramローンチ → Reels → 買収発表 → 創業者退任","Reels → Stories → Instagramローンチ → Burbn → 創業者退任 → 買収発表","Burbn → Instagramローンチ → Stories → Facebook買収発表 → Reels → 創業者退任","Facebook買収発表 → Burbn → Instagramローンチ → Stories → Reels → 創業者退任","Instagramローンチ → Facebook買収発表 → Burbn → Stories → 創業者退任 → Reels"],
+    exp:"大枠はBurbn、2010年Instagram、2012年買収、2016年Stories、2018年創業者退任、2020年Reelsです。"
+  },
+  {
+    cat:"競合史", level:"地層Lv.4", type:"企業買収の影",
+    q:"Instagram買収がFacebookにとって戦略的だった理由として最も妥当なものは？",
+    a:"モバイル写真共有の急成長領域を取り込めた",
+    c:["Facebookのデスクトップゲーム部門を売却できた","InstagramのOS特許でスマホを製造できた","検索エンジンのインデックスを独占できた","Twitterの全株式を自動取得できた","Snapchatのサーバーを法的に停止できた","YouTubeの動画広告権を得られた","AppleのApp Store手数料を回避できた"],
+    exp:"2012年前後はモバイル移行が重要テーマ。Instagramはモバイル写真共有で急成長しており、Facebookにとって戦略的資産でした。"
+  },
+  {
+    cat:"文化史", level:"地層Lv.3", type:"投稿文化",
+    q:"Instagramが初期から強く結びついた文化として最も自然なものは？",
+    a:"スマホ写真、フィルター、正方形に近い視覚表現",
+    c:["長文匿名掲示板とAA文化","音声だけの即興討論文化","表計算シート共有文化","コードレビュー文化","メールマガジン配信文化","デスクトップ壁紙販売文化","論文査読文化"],
+    exp:"初期Instagramはスマホ写真、フィルター、視覚的な共有体験が核でした。"
+  },
+  {
+    cat:"ひっかけ", level:"地層Lv.4", type:"似た金額罠",
+    q:"Instagram買収額と混同されやすい、FacebookによるWhatsApp買収額として知られる規模に最も近いものは？",
+    a:"約190億ドル",
+    c:["約10億ドル","約5,000万ドル","約2億ドル","約7億ドル","約30億ドル","約70億ドル","約1,000億ドル"],
+    exp:"Instagramは約10億ドル、WhatsAppは約190億ドル規模として知られます。SNS買収史の混線ポイントです。"
+  },
+  {
+    cat:"ボス", level:"地層Lv.5", type:"思想読解",
+    q:"BurbnからInstagramへのピボットを、プロダクト開発の言葉で表すなら最も近いものは？",
+    a:"ユーザー行動からコア価値を抽出し、機能を削ぎ落として再設計した",
+    c:["最初から完成された巨大スーパーアプリを機能追加だけで拡張した","広告主の都合だけで偶然写真SNSになった","買収先の命令でUIカラーだけを変更した","法規制により動画投稿だけを残した","サーバー障害回避のため投稿機能を止めた","検索順位を上げるためだけに名前を変えた","大学内SNSとして閉じたままスケールさせた"],
+    exp:"『使われている機能に集中する』というプロダクト開発の典型的な成功パターンです。"
+  },
+  {
+    cat:"ボス", level:"地層Lv.5", type:"戦略読解",
+    q:"Stories導入を単なる機能追加ではなく戦略として見ると、最も近い解釈は？",
+    a:"完全な作品投稿だけでなく、日常的・一時的な共有需要を取り込む戦略",
+    c:["投稿頻度を下げてサーバー代を削減する戦略","写真投稿をやめてテキストSNSになる戦略","全ユーザーを有料化する戦略","PCブラウザに利用者を戻す戦略","位置情報チェックインだけに回帰する戦略","フィルター販売を廃止する戦略","検索エンジン事業へ転換する戦略"],
+    exp:"Storiesは『完璧な一枚』の圧力を下げ、日常の断片共有をInstagram内に取り込む戦略として読めます。"
+  },
+  {
+    cat:"ボス", level:"地層Lv.5", type:"時代圧",
+    q:"Reels導入をSNS史の文脈で見ると、最も近い解釈は？",
+    a:"短尺動画・音源・推薦フィード時代への適応",
+    c:["長文ブログ回帰への適応","RSSリーダー復権への適応","大学限定SNS時代への適応","メールニュースレター時代への適応","PC掲示板時代への適応","音声通話アプリ時代への適応","フィーチャーフォン着メロ時代への適応"],
+    exp:"Reelsは短尺動画と推薦消費の時代にInstagramが適応したものとして見ると分かりやすいです。"
+  },
+  {
+    cat:"細部", level:"地層Lv.4", type:"Direct混線",
+    q:"Instagram Directの位置づけとして最も自然なものは？",
+    a:"Instagram内の個別・グループメッセージ機能",
+    c:["外部ブラウザを高速化するレンダリングエンジン","投稿写真を印刷会社へ送る発注機能","開発者だけが使うデータベース管理画面","企業の給与計算をする管理機能","フィード投稿をすべて公開停止する緊急ボタン","Android端末のカメラを物理修理する機能","画像のEXIFを強制公開する規格"],
+    exp:"DirectはDM機能です。Storiesや消える写真/動画とも絡み、コミュニケーション面を強めました。"
+  },
+  {
+    cat:"細部", level:"地層Lv.4", type:"Discoverability",
+    q:"ReelsがExploreと結びついて語られる理由として最も自然なものは？",
+    a:"フォロー外の広い視聴者へ短尺動画を発見させる導線になるため",
+    c:["動画を必ず非公開保存するため","投稿を印刷するため","ReelsをPC専用にするため","投稿をメール添付に変換するため","ユーザー名を自動変更するため","全投稿を時系列固定に戻すため","位置情報チェックインだけを表示するため"],
+    exp:"Reels in Exploreは、フォロー関係を超えてクリエイターが発見される導線として説明されました。"
+  },
+  {
+    cat:"経営史", level:"地層Lv.4", type:"数字感覚",
+    q:"買収当時のInstagramは、現在の巨大サービス像と比べてどのような印象が近いか？",
+    a:"比較的小規模なチームながら急成長していたモバイル写真サービス",
+    c:["すでに世界最大級のOSメーカーだった","社員数十万人規模の通信キャリアだった","PCブラウザゲーム会社として成熟していた","検索広告だけで成立する巨大企業だった","半導体ファウンドリを持つ製造会社だった","政府専用の通信インフラ会社だった","スマホ本体メーカーとして上場していた"],
+    exp:"買収時のInstagramは、チーム規模としては小さくとも、モバイル写真共有で急成長していた点が特徴です。"
+  },
+  {
+    cat:"名前トラップ", level:"地層Lv.3", type:"サービス混線",
+    q:"次のうち、Instagramの共同創業者ではない人物は？",
+    a:"Evan Spiegel",
+    c:["Kevin Systrom","Mike Krieger","Kevin Systromと共に語られる人物","Burbnの文脈で語られる人物","Instagram初期史で出るMike Krieger","Instagram創業ペアの一人","Systromの共同創業者として語られる人物"],
+    exp:"Evan SpiegelはSnapchat側の人物として知られます。問題文がいやらしいですが、Instagram創業者はSystrom/Kriegerです。"
+  },
+  {
+    cat:"ボス", level:"地層Lv.5", type:"買収比較",
+    q:"InstagramとWhatsAppの買収史を並べたとき、最も正しい整理は？",
+    a:"Instagramは2012年に約10億ドル、WhatsAppは2014年に約190億ドル規模",
+    c:["Instagramは2014年に約190億ドル、WhatsAppは2012年に約10億ドル","InstagramもWhatsAppも2010年に約5,000万ドル","InstagramはMeta改名後に初めて買収された","WhatsAppはInstagramの前身Burbnを買収した","Instagram買収はGoogleによるものだった","WhatsApp買収はTwitterによるものだった","両者ともAppleが買収した"],
+    exp:"金額と年を入れ替えさせる罠です。Instagramは2012年、WhatsAppは2014年という整理が基本。"
+  },
+  {
+    cat:"文化史", level:"地層Lv.4", type:"美学",
+    q:"Instagram初期の『フィルター』が持っていたプロダクト上の意味として最も自然なものは？",
+    a:"スマホ写真を手軽に雰囲気ある作品風に見せ、共有体験を高める役割",
+    c:["投稿の法的所有権を自動移転する役割","GPS誤差を修正する測量機能","サーバーのCPU温度を下げる機能","フォロワーを自動購入する機能","文章を自動で論文化する機能","電話番号を暗号通貨へ変換する機能","スマホのレンズを物理的に交換する機能"],
+    exp:"フィルターは単なる画像加工ではなく、スマホ写真に『作品感』を与え、投稿したくなる体験を作る重要要素でした。"
+  },
+  {
+    cat:"時系列", level:"地層Lv.5", type:"超順序",
+    q:"次のうち、最も早い出来事はどれか？",
+    a:"Burbnの開発・構想",
+    c:["Instagram Storiesの発表","Instagram Reelsの発表","共同創業者2人の退任","FacebookによるInstagram買収発表","2016年のアイコン刷新","Metaへの社名変更","Threadsのローンチ"],
+    exp:"Burbnが最も古い地層です。Instagramローンチより前に存在した前身として押さえます。"
+  },
+  {
+    cat:"時系列", level:"地層Lv.5", type:"超順序",
+    q:"次のうち、最も遅い出来事はどれか？",
+    a:"Instagram Reelsの発表",
+    c:["Instagramローンチ","Burbnの開発・構想","FacebookによるInstagram買収発表","Instagram Storiesの発表","共同創業者2人の退任","Facebook傘下入り","2016年のアイコン刷新"],
+    exp:"この選択肢群ではReels発表の2020年が最も後です。"
+  },
+  {
+    cat:"Meta文脈", level:"地層Lv.4", type:"統合圧",
+    q:"Meta/Facebook傘下のInstagramを理解する上で重要な視点として最も妥当なものは？",
+    a:"独立ブランドとしての魅力と、親会社の広告・データ・統合戦略のせめぎ合い",
+    c:["単なる写真フィルター名の商標だけの問題","スマホの物理シャッター音だけの問題","メールサーバーのPOP3設定だけの問題","PCキーボード配列の標準化だけの問題","紙のアルバム製造ラインだけの問題","カメラレンズの焦点距離規格だけの問題","投稿文の句読点数だけの問題"],
+    exp:"Instagramはブランドとしては独立性が強い一方、Meta/Facebookグループの広告・推薦・統合戦略と切り離せません。"
+  },
+  {
+    cat:"競合史", level:"地層Lv.5", type:"SNS形態",
+    q:"Instagramが複数回取り込んできた投稿形態の変化として最も自然なものは？",
+    a:"静止画フィード、消える日常投稿、短尺動画",
+    c:["検索エンジン、OS、半導体製造","匿名掲示板、表計算、CAD","メール、FTP、DNS","紙アルバム、FAX、ポケベル","百科事典、地図帳、電話帳","RSS、IRC、Telnet","給与計算、在庫管理、会計"],
+    exp:"Instagramは写真フィードだけでなく、StoriesやReelsを通じて投稿形態を拡張してきました。"
+  },
+  {
+    cat:"偽史", level:"地層Lv.4", type:"ネタ罠",
+    q:"次のうち、Instagramの前身Burbnについて最も正しいものは？",
+    a:"酒のバーボン専用SNSではない",
+    c:["本当にバーボンの樽番号を共有するSNSだった","蒸留所のレビューアプリとして上場した","ウイスキーの色味フィルターしか使えなかった","バーボン樽のGPS追跡専用だった","未成年飲酒防止アプリとして始まった","酒税計算アプリから写真SNSになった","禁酒法の歴史教材だった"],
+    exp:"Burbnという名前に引っ張られるネタ罠です。実際には位置情報・チェックイン系の文脈で語られる前身です。"
+  },
+  {
+    cat:"ボス", level:"地層Lv.5", type:"選択肢全部それっぽい",
+    q:"『Instagramはなぜ写真共有に集中したのか』を、最もプロダクト開発者っぽく言うと？",
+    a:"ユーザーが価値を感じているジョブを観察し、不要な機能を削ってコア体験を尖らせた",
+    c:["全機能を残したまま、ボタン色だけで差別化した","ユーザー調査を無視し、名前の語感だけでジャンルを決めた","サーバー代を下げるため、画像をすべて削除した","競合を避けるため、写真共有を禁止した","ハッシュタグを物理タグとして郵送した","投稿を毎回PDFに変換して閲覧性を上げた","スマホではなくフィルムカメラ専用にした"],
+    exp:"Burbn→Instagramの面白さは、機能を増やすより、ユーザーに刺さる体験へ絞った点です。"
+  },
+  {
+    cat:"機能史", level:"地層Lv.4", type:"消える投稿",
+    q:"Storiesが通常フィードにもたらした緊張緩和として最も自然なものは？",
+    a:"完璧な投稿だけを残す圧力を下げ、軽い日常共有を可能にした",
+    c:["全投稿を永続保存する義務を強めた","投稿頻度を月1回に制限した","写真投稿を全面禁止した","PCからしか投稿できなくした","フォロワー数を非表示ではなく強制公開した","動画をすべて10分以上にした","投稿前に論文査読を必須化した"],
+    exp:"Storiesは“残るフィード”とは違う心理的軽さを作りました。ここがプロダクト上の重要な意味です。"
+  },
+  {
+    cat:"推薦", level:"地層Lv.5", type:"現代Instagram",
+    q:"現代Instagramを単なるフォロー型SNSではなくしている要素として最も大きいものは？",
+    a:"ExploreやReelsなど、推薦による発見面の強化",
+    c:["電話番号帳を紙で郵送する仕組み","投稿を必ず時系列でしか出さない仕様","GPSチェックインだけに戻したこと","全画像を正方形に強制し続けること","PCブラウザ専用に移行したこと","DMを廃止したこと","ハッシュタグを禁止したこと"],
+    exp:"現在のInstagramはフォロー関係だけでなく、推薦・発見面が非常に重要です。"
+  }
+];
+
+let questions = [];
+let idx = 0;
+let score = 0;
+let streak = 0;
+let answered = false;
+let current = null;
+let timer = null;
+let timeLeft = 0;
+let lastMode = "normal";
+let history = [];
+
+function $(id){ return document.getElementById(id); }
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  $(id).classList.add("active");
+}
+function startGame(mode){
+  lastMode = mode;
+  const pool = shuffle(ALL_QUESTIONS);
+  let count = mode==="abyss" ? 35 : mode==="boss" ? 10 : 20;
+  if(mode==="boss"){
+    questions = shuffle(ALL_QUESTIONS.filter(q => q.level.includes("5") || q.cat==="ボス")).slice(0,count);
+  }else{
+    questions = pool.slice(0,count);
+  }
+  idx=0; score=0; streak=0; history=[];
+  $("log").innerHTML = '<div class="mini">まだ解答ログはありません。</div>';
+  show("quizScreen");
+  loadQuestion();
+}
+function loadQuestion(){
+  answered = false;
+  current = questions[idx];
+  $("nextBtn").disabled = true;
+  $("explain").classList.remove("show");
+  $("explain").innerHTML = "";
+  $("progressText").textContent = `${idx+1}/${questions.length}`;
+  $("scoreText").textContent = score;
+  $("streakText").textContent = streak;
+  $("progressBar").style.width = `${(idx/questions.length)*100}%`;
+  $("qmeta").innerHTML = `<span class="tag">${current.cat}</span><span class="tag">${current.level}</span><span class="tag">${current.type}</span>`;
+  $("questionText").textContent = current.q;
+  $("betRange").value = 3;
+  $("betText").textContent = "×3";
+  const opts = shuffle([current.a, ...current.c]).slice(0,8);
+  if(!opts.includes(current.a)){
+    opts[Math.floor(Math.random()*8)] = current.a;
+  }
+  $("choices").innerHTML = "";
+  opts.forEach((txt,i)=>{
+    const b = document.createElement("button");
+    b.className = "choice";
+    b.innerHTML = `<b>${i+1}.</b> ${escapeHtml(txt)}`;
+    b.onclick = ()=>answer(txt,b);
+    $("choices").appendChild(b);
+  });
+  startTimer();
+}
+function startTimer(){
+  clearInterval(timer);
+  timeLeft = lastMode==="abyss" ? 24 : lastMode==="boss" ? 35 : 30;
+  $("timeText").textContent = timeLeft + "秒";
+  timer = setInterval(()=>{
+    timeLeft--;
+    $("timeText").textContent = timeLeft + "秒";
+    if(timeLeft<=0){
+      clearInterval(timer);
+      if(!answered) answer(null,null);
+    }
+  },1000);
+}
+$("betRange").addEventListener("input", e=>$("betText").textContent = "×" + e.target.value);
+
+function answer(txt,btn){
+  if(answered) return;
+  answered = true;
+  clearInterval(timer);
+  const bet = Number($("betRange").value);
+  const correct = txt === current.a;
+  const base = 100 + Math.max(0,timeLeft)*3;
+  let delta = 0;
+  if(correct){
+    streak++;
+    delta = Math.round(base * bet * (1 + Math.min(streak,8)*0.05));
+    score += delta;
+  }else{
+    delta = -Math.round(35 * bet);
+    score = Math.max(0, score + delta);
+    streak = 0;
+  }
+  document.querySelectorAll(".choice").forEach(b=>{
+    b.disabled = true;
+    if(b.textContent.includes(current.a)) b.classList.add("correct");
+  });
+  if(btn && !correct) btn.classList.add("wrong");
+  $("scoreText").textContent = score;
+  $("streakText").textContent = streak;
+  $("explain").innerHTML = `
+    <b style="color:${correct?'var(--good)':'var(--bad)'}">${correct ? '正解' : (txt===null ? '時間切れ' : '不正解')}</b>
+    <br>正解：<b>${escapeHtml(current.a)}</b>
+    <br>${escapeHtml(current.exp)}
+    <br><span class="mini">今回のスコア変動：${delta>=0?'+':''}${delta}</span>
+  `;
+  $("explain").classList.add("show");
+  $("nextBtn").disabled = false;
+  history.push({q:current.q, ok:correct, ans:current.a, delta});
+  renderLog();
+}
+function renderLog(){
+  $("log").innerHTML = history.slice().reverse().map((h,i)=>`
+    <div class="logItem">
+      <b>${h.ok?'〇':'×'} ${h.delta>=0?'+':''}${h.delta}</b><br>
+      ${escapeHtml(h.q).slice(0,70)}${h.q.length>70?'…':''}
+    </div>
+  `).join("");
+}
+function nextQuestion(){
+  idx++;
+  if(idx >= questions.length) return finish();
+  loadQuestion();
+}
+function finish(){
+  clearInterval(timer);
+  $("progressBar").style.width = "100%";
+  show("resultScreen");
+  $("finalScore").textContent = score.toLocaleString() + " pt";
+  let rank, comment;
+  const maxish = questions.length * 600;
+  const rate = score / maxish;
+  if(rate > .72){
+    rank = "S級：Meta地下資料室の番人";
+    comment = "すごいです。これはもう“インスタ好き”ではなく、SNSプロダクト史を掘っている人です。";
+  }else if(rate > .52){
+    rank = "A級：Burbn発掘者";
+    comment = "かなり強いです。買収史・機能史・競合文脈をまとめて理解できています。";
+  }else if(rate > .32){
+    rank = "B級：Stories考古学助手";
+    comment = "十分マニアックです。ただ、年号・買収金額・創業者周辺でさらに地獄に潜れます。";
+  }else{
+    rank = "C級：映えの表層民";
+    comment = "まだフィードの表面です。Burbn、2012年買収、2016年Stories、2018年退任、2020年Reelsを叩き込みましょう。";
+  }
+  $("finalRank").textContent = rank;
+  $("finalComment").textContent = comment;
+  const ok = history.filter(h=>h.ok).length;
+  $("resultTable").innerHTML = `
+    <tr><th>項目</th><th>結果</th></tr>
+    <tr><td>正解数</td><td>${ok} / ${history.length}</td></tr>
+    <tr><td>正答率</td><td>${Math.round(ok/history.length*100)}%</td></tr>
+    <tr><td>最大連続正解</td><td>${calcMaxStreak()}問</td></tr>
+    <tr><td>称号</td><td>${rank}</td></tr>
+  `;
+}
+function calcMaxStreak(){
+  let m=0,n=0;
+  history.forEach(h=>{ if(h.ok){n++; m=Math.max(m,n)} else n=0; });
+  return m;
+}
+function quitToStart(){
+  clearInterval(timer);
+  show("startScreen");
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+document.addEventListener("keydown", e=>{
+  if(!$("quizScreen").classList.contains("active") || answered) return;
+  const n = Number(e.key);
+  if(n>=1 && n<=8){
+    const b = document.querySelectorAll(".choice")[n-1];
+    if(b) b.click();
+  }
+});
+</script>
+</body>
+</html>
